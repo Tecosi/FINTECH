@@ -43,7 +43,7 @@
           "numero": 4,
           "nom": "Validation client",
           "responsable": "Client",
-          "description": "Validation et signature du devis par le client"
+          "description": "Validation et signature du devis par le client puis controle par un méthodiste avant transmission à l'ADV"
         },
         {
           "numero": 5,
