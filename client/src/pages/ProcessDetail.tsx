@@ -119,9 +119,19 @@ export default function ProcessDetail() {
                     {getCategorieLabel(processus.categorie)}
                   </Badge>
                 </div>
-                <p className="text-sm text-slate-600 mt-1">
-                  {processus.code} | Responsable: {processus.responsable}
-                </p>
+                <div className="flex items-center gap-2 text-sm text-slate-600 mt-1">
+                  <span>{processus.code} | Responsable:</span>
+                  {isEditing ? (
+                    <Input
+                      value={editedProcessus?.responsable || ''}
+                      onChange={(e) => setEditedProcessus(prev => prev ? {...prev, responsable: e.target.value} : null)}
+                      className="h-7 w-48 text-sm"
+                      placeholder="Nom du responsable"
+                    />
+                  ) : (
+                    <span className="font-medium">{processus.responsable}</span>
+                  )}
+                </div>
               </div>
             </div>
             <div className="flex gap-3">
