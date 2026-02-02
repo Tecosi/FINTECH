@@ -26,19 +26,20 @@ const processData: Record<string, {
   },
   "01": {
     title: "Processus Commercial",
-    description: "Flux complet de la réception des demandes clients jusqu'à l'enregistrement des commandes dans l'ERP.",
+    description: "Flux complet de la réception des demandes clients jusqu'à l'enregistrement des commandes par le service ADV (Administration Des Ventes).",
     problems: [
       { severity: "critical", text: "Saisies manuelles multiples (Excel → Clipper → ERP) → Risque d'erreur Fort" },
       { severity: "critical", text: "Documentation non intégrée → Fichiers dispersés sur le réseau" },
       { severity: "critical", text: "Fonctionnalités ERP sous-utilisées → Pas d'exploitation EDI" }
     ],
-    tools: ["ERP Clipper", "Excel", "Mail", "Papier"],
+    tools: ["ERP Clipper", "Excel devis classiques", "Excel nuanciers", "Mail", "Papier"],
     keySteps: [
       "Réception et analyse des demandes clients",
-      "Élaboration des devis (Excel + Clipper)",
+      "Élaboration des devis (Excel devis classiques OU Excel nuanciers selon type)",
       "Envoi et suivi des devis",
       "Réception et validation des commandes",
-      "Enregistrement dans l'ERP"
+      "Transmission au SERVICE ADV",
+      "ADV: Saisie manuelle et création commande dans l'ERP"
     ]
   },
   "02": {
