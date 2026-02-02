@@ -1,0 +1,564 @@
+{
+  "processus": [
+    {
+      "id": "commerce",
+      "code": "PROC-COM-01",
+      "nom": "COMMERCE",
+      "categorie": "metier",
+      "responsable": "Eric PICAUD",
+      "objectif": "Gérer la relation client et transformer les demandes en commandes validées",
+      "description": "Le processus Commerce gère l'ensemble du cycle commercial depuis la demande client jusqu'à la commande validée, incluant les devis standard et nuanciers.",
+      "entrees": [
+        "Demande client (email, téléphone, visite)",
+        "Cahier des charges",
+        "Plans techniques",
+        "Spécifications couleurs/finitions"
+      ],
+      "sorties": [
+        "Devis validé",
+        "Commande client",
+        "Gamme de fabrication (devis standard)",
+        "Dossier technique"
+      ],
+      "etapes": [
+        {
+          "numero": 1,
+          "nom": "Réception demande client",
+          "responsable": "Commercial",
+          "description": "Réception et qualification de la demande client"
+        },
+        {
+          "numero": 2,
+          "nom": "Analyse faisabilité",
+          "responsable": "Commercial + Bureau d'études",
+          "description": "Vérification de la faisabilité technique et commerciale"
+        },
+        {
+          "numero": 3,
+          "nom": "Création devis",
+          "responsable": "Commercial",
+          "description": "Création du devis (standard avec gamme F10 ou nuancier simplifié)"
+        },
+        {
+          "numero": 4,
+          "nom": "Validation client",
+          "responsable": "Client",
+          "description": "Validation et signature du devis par le client"
+        },
+        {
+          "numero": 5,
+          "nom": "Transmission commande",
+          "responsable": "Commercial",
+          "description": "Transmission de la commande validée à l'ADV"
+        },
+        {
+          "numero": 6,
+          "nom": "Saisie commande ERP",
+          "responsable": "ADV",
+          "description": "Saisie manuelle de la commande dans l'ERP Clipper"
+        }
+      ],
+      "indicateurs": [
+        {
+          "nom": "Taux de transformation devis/commande",
+          "cible": "> 60%",
+          "mesure": "Mensuelle"
+        },
+        {
+          "nom": "Délai de réponse devis",
+          "cible": "< 48h",
+          "mesure": "Par devis"
+        },
+        {
+          "nom": "Satisfaction client",
+          "cible": "> 8/10",
+          "mesure": "Trimestrielle"
+        }
+      ],
+      "documents": [
+        "Procédure création devis",
+        "Grille tarifaire",
+        "Modèles devis standard/nuancier"
+      ],
+      "problemes": [
+        "Saisie manuelle ADV (risque erreur)",
+        "Pas de support Excel pour devis classiques",
+        "Délai de traitement commande (2-4h)"
+      ],
+      "solutions": [
+        "Activer module EDI Clipper",
+        "Utiliser configurateur Clipper pour devis",
+        "Automatiser transmission devis → commande"
+      ],
+      "logigramme": "/logigrammes/01_processus_commercial.png"
+    },
+    {
+      "id": "methodes",
+      "code": "PROC-MET-01",
+      "nom": "MÉTHODES & INDUSTRIALISATION",
+      "categorie": "metier",
+      "responsable": "Gael INNOCENTE",
+      "objectif": "Définir les gammes de fabrication et industrialiser les produits",
+      "description": "Le processus Méthodes & Industrialisation définit les gammes de fabrication pour les devis nuanciers et optimise les processus de production.",
+      "entrees": [
+        "Commande client (devis nuancier)",
+        "Plans techniques",
+        "Spécifications produit",
+        "Contraintes production"
+      ],
+      "sorties": [
+        "Gamme de fabrication",
+        "Instructions de travail",
+        "Nomenclature",
+        "Temps standard"
+      ],
+      "etapes": [
+        {
+          "numero": 1,
+          "nom": "Réception commande nuancier",
+          "responsable": "Service Méthodes",
+          "description": "Réception de la commande client avec devis nuancier simplifié"
+        },
+        {
+          "numero": 2,
+          "nom": "Analyse technique",
+          "responsable": "Technicien Méthodes",
+          "description": "Analyse des spécifications et contraintes de fabrication"
+        },
+        {
+          "numero": 3,
+          "nom": "Création gamme",
+          "responsable": "Technicien Méthodes",
+          "description": "Définition de la gamme de fabrication complète"
+        },
+        {
+          "numero": 4,
+          "nom": "Validation gamme",
+          "responsable": "Responsable Méthodes",
+          "description": "Validation de la gamme avant transmission production"
+        },
+        {
+          "numero": 5,
+          "nom": "Transmission production",
+          "responsable": "Service Méthodes",
+          "description": "Transmission de la gamme validée au service production"
+        }
+      ],
+      "indicateurs": [
+        {
+          "nom": "Délai création gamme",
+          "cible": "< 24h",
+          "mesure": "Par gamme"
+        },
+        {
+          "nom": "Taux de conformité gamme",
+          "cible": "> 95%",
+          "mesure": "Mensuelle"
+        }
+      ],
+      "documents": [
+        "Procédure création gamme",
+        "Catalogue traitements",
+        "Nomenclature produits"
+      ],
+      "problemes": [
+        "Création gamme manuelle (temps)",
+        "Pas de lien automatique avec ERP"
+      ],
+      "solutions": [
+        "Utiliser module Gammes Types Clipper",
+        "Configurateur automatique (90% du dossier)"
+      ],
+      "logigramme": null
+    },
+    {
+      "id": "traitement-surface",
+      "code": "PROC-PROD-01",
+      "nom": "PRODUIRE - Traitement de Surface",
+      "categorie": "metier",
+      "responsable": "Clément ROUX",
+      "objectif": "Réaliser les traitements de surface selon les spécifications",
+      "description": "Le processus Traitement de Surface prépare les pièces avant peinture (dégraissage, phosphatation, cataphorèse, etc.)",
+      "entrees": [
+        "Pièces brutes ou clients",
+        "Gamme de traitement",
+        "Ordre de fabrication"
+      ],
+      "sorties": [
+        "Pièces traitées",
+        "Fiche suivi traitement",
+        "Contrôle qualité traitement"
+      ],
+      "etapes": [
+        {
+          "numero": 1,
+          "nom": "Réception pièces",
+          "responsable": "Opérateur Traitement",
+          "description": "Réception et contrôle visuel/quantitatif des pièces"
+        },
+        {
+          "numero": 2,
+          "nom": "Préparation",
+          "responsable": "Opérateur Traitement",
+          "description": "Accrochage et préparation des pièces"
+        },
+        {
+          "numero": 3,
+          "nom": "Traitement",
+          "responsable": "Opérateur Traitement",
+          "description": "Passage dans les bains de traitement selon gamme"
+        },
+        {
+          "numero": 4,
+          "nom": "Contrôle",
+          "responsable": "Contrôleur Qualité",
+          "description": "Contrôle qualité du traitement"
+        },
+        {
+          "numero": 5,
+          "nom": "Transmission peinture",
+          "responsable": "Opérateur Traitement",
+          "description": "Transmission des pièces traitées à la peinture"
+        }
+      ],
+      "indicateurs": [
+        {
+          "nom": "Taux de conformité traitement",
+          "cible": "> 98%",
+          "mesure": "Quotidienne"
+        },
+        {
+          "nom": "Taux d'utilisation bains",
+          "cible": "> 80%",
+          "mesure": "Mensuelle"
+        }
+      ],
+      "documents": [
+        "Procédure traitement surface",
+        "Fiche contrôle bains",
+        "Instructions sécurité"
+      ],
+      "problemes": [
+        "Pas de suivi automatique bains",
+        "Contrôles manuels (traçabilité)"
+      ],
+      "solutions": [
+        "Module Gestion Bains Clipper",
+        "Contrôles planifiés automatiques"
+      ],
+      "logigramme": "/logigrammes/03_processus_production.png"
+    },
+    {
+      "id": "peinture-liquide",
+      "code": "PROC-PROD-02",
+      "nom": "PRODUIRE - Peinture Liquide",
+      "categorie": "metier",
+      "responsable": "Clément ROUX",
+      "objectif": "Appliquer la peinture liquide selon les spécifications couleur et finition",
+      "description": "Le processus Peinture Liquide applique la peinture liquide sur les pièces traitées.",
+      "entrees": [
+        "Pièces traitées",
+        "Gamme peinture",
+        "Spécifications couleur"
+      ],
+      "sorties": [
+        "Pièces peintes",
+        "Fiche suivi peinture",
+        "Contrôle qualité peinture"
+      ],
+      "etapes": [
+        {
+          "numero": 1,
+          "nom": "Préparation peinture",
+          "responsable": "Peintre",
+          "description": "Préparation de la teinte selon nuancier"
+        },
+        {
+          "numero": 2,
+          "nom": "Application",
+          "responsable": "Peintre",
+          "description": "Application de la peinture (pistolet, cabine)"
+        },
+        {
+          "numero": 3,
+          "nom": "Séchage/Cuisson",
+          "responsable": "Opérateur",
+          "description": "Séchage ou cuisson selon spécifications"
+        },
+        {
+          "numero": 4,
+          "nom": "Contrôle qualité",
+          "responsable": "Contrôleur Qualité",
+          "description": "Contrôle aspect, épaisseur, adhérence"
+        }
+      ],
+      "indicateurs": [
+        {
+          "nom": "Taux de conformité peinture",
+          "cible": "> 95%",
+          "mesure": "Quotidienne"
+        }
+      ],
+      "documents": [
+        "Procédure peinture liquide",
+        "Nuancier couleurs",
+        "Fiche contrôle qualité"
+      ],
+      "problemes": [],
+      "solutions": [],
+      "logigramme": "/logigrammes/03_processus_production.png"
+    },
+    {
+      "id": "peinture-poudre",
+      "code": "PROC-PROD-03",
+      "nom": "PRODUIRE - Peinture Poudre",
+      "categorie": "metier",
+      "responsable": "Clément ROUX",
+      "objectif": "Appliquer la peinture poudre selon les spécifications",
+      "description": "Le processus Peinture Poudre applique la peinture poudre par projection électrostatique.",
+      "entrees": [
+        "Pièces traitées",
+        "Gamme peinture",
+        "Poudre couleur"
+      ],
+      "sorties": [
+        "Pièces peintes",
+        "Fiche suivi peinture",
+        "Contrôle qualité"
+      ],
+      "etapes": [
+        {
+          "numero": 1,
+          "nom": "Préparation cabine",
+          "responsable": "Opérateur Poudre",
+          "description": "Préparation cabine et poudre"
+        },
+        {
+          "numero": 2,
+          "nom": "Application poudre",
+          "responsable": "Opérateur Poudre",
+          "description": "Projection électrostatique de la poudre"
+        },
+        {
+          "numero": 3,
+          "nom": "Cuisson",
+          "responsable": "Opérateur",
+          "description": "Cuisson au four (polymérisation)"
+        },
+        {
+          "numero": 4,
+          "nom": "Contrôle qualité",
+          "responsable": "Contrôleur Qualité",
+          "description": "Contrôle aspect et épaisseur"
+        }
+      ],
+      "indicateurs": [
+        {
+          "nom": "Taux de conformité peinture",
+          "cible": "> 95%",
+          "mesure": "Quotidienne"
+        }
+      ],
+      "documents": [
+        "Procédure peinture poudre",
+        "Catalogue poudres",
+        "Fiche contrôle qualité"
+      ],
+      "problemes": [],
+      "solutions": [],
+      "logigramme": "/logigrammes/03_processus_production.png"
+    },
+    {
+      "id": "montage",
+      "code": "PROC-PROD-04",
+      "nom": "PRODUIRE - Montage/Assemblage",
+      "categorie": "metier",
+      "responsable": "Clément ROUX",
+      "objectif": "Assembler les pièces selon les plans de montage",
+      "description": "Le processus Montage/Assemblage assemble les différentes pièces pour constituer le produit fini.",
+      "entrees": [
+        "Pièces peintes",
+        "Plan de montage",
+        "Composants"
+      ],
+      "sorties": [
+        "Produit assemblé",
+        "Fiche suivi montage",
+        "Contrôle qualité final"
+      ],
+      "etapes": [
+        {
+          "numero": 1,
+          "nom": "Préparation poste",
+          "responsable": "Monteur",
+          "description": "Préparation du poste et des composants"
+        },
+        {
+          "numero": 2,
+          "nom": "Assemblage",
+          "responsable": "Monteur",
+          "description": "Assemblage selon plan de montage"
+        },
+        {
+          "numero": 3,
+          "nom": "Contrôle final",
+          "responsable": "Contrôleur Qualité",
+          "description": "Contrôle final du produit assemblé"
+        },
+        {
+          "numero": 4,
+          "nom": "Emballage",
+          "responsable": "Monteur",
+          "description": "Emballage et préparation expédition"
+        }
+      ],
+      "indicateurs": [
+        {
+          "nom": "Taux de conformité montage",
+          "cible": "> 98%",
+          "mesure": "Quotidienne"
+        }
+      ],
+      "documents": [
+        "Procédure montage",
+        "Plans de montage",
+        "Fiche contrôle final"
+      ],
+      "problemes": [],
+      "solutions": [],
+      "logigramme": "/logigrammes/03_processus_production.png"
+    },
+    {
+      "id": "achats",
+      "code": "PROC-SUP-01",
+      "nom": "ACHATS",
+      "categorie": "support",
+      "responsable": "Chloé DELMAS",
+      "objectif": "Approvisionner l'entreprise en matières premières et fournitures",
+      "description": "Le processus Achats gère l'approvisionnement en matières premières, peintures, produits chimiques et fournitures.",
+      "entrees": [
+        "Besoin d'approvisionnement",
+        "Demande d'achat",
+        "Prévisions production"
+      ],
+      "sorties": [
+        "Commande fournisseur",
+        "Réception marchandises",
+        "Facture fournisseur"
+      ],
+      "etapes": [
+        {
+          "numero": 1,
+          "nom": "Expression besoin",
+          "responsable": "Service demandeur",
+          "description": "Expression du besoin d'approvisionnement"
+        },
+        {
+          "numero": 2,
+          "nom": "Consultation fournisseurs",
+          "responsable": "Acheteur",
+          "description": "Consultation et sélection fournisseurs"
+        },
+        {
+          "numero": 3,
+          "nom": "Commande",
+          "responsable": "Acheteur",
+          "description": "Passation de la commande fournisseur"
+        },
+        {
+          "numero": 4,
+          "nom": "Réception",
+          "responsable": "Magasinier",
+          "description": "Réception et contrôle marchandises"
+        }
+      ],
+      "indicateurs": [
+        {
+          "nom": "Délai d'approvisionnement",
+          "cible": "< 7 jours",
+          "mesure": "Par commande"
+        },
+        {
+          "nom": "Taux de service fournisseurs",
+          "cible": "> 95%",
+          "mesure": "Mensuelle"
+        }
+      ],
+      "documents": [
+        "Procédure achats",
+        "Liste fournisseurs agréés",
+        "Bon de commande"
+      ],
+      "problemes": [],
+      "solutions": [],
+      "logigramme": "/logigrammes/02_processus_ordonnancement.png"
+    },
+    {
+      "id": "qualite",
+      "code": "PROC-PIL-01",
+      "nom": "QUALITÉ",
+      "categorie": "pilotage",
+      "responsable": "Hugo BELMONTE",
+      "objectif": "Assurer la conformité des produits et l'amélioration continue",
+      "description": "Le processus Qualité pilote le système qualité, les contrôles et l'amélioration continue.",
+      "entrees": [
+        "Non-conformités",
+        "Réclamations clients",
+        "Audits",
+        "Indicateurs qualité"
+      ],
+      "sorties": [
+        "Actions correctives",
+        "Plans d'amélioration",
+        "Rapports qualité",
+        "Certifications"
+      ],
+      "etapes": [
+        {
+          "numero": 1,
+          "nom": "Surveillance processus",
+          "responsable": "Responsable Qualité",
+          "description": "Surveillance des indicateurs et processus"
+        },
+        {
+          "numero": 2,
+          "nom": "Traitement non-conformités",
+          "responsable": "Responsable Qualité",
+          "description": "Analyse et traitement des non-conformités"
+        },
+        {
+          "numero": 3,
+          "nom": "Actions correctives",
+          "responsable": "Responsable Qualité",
+          "description": "Mise en place d'actions correctives"
+        },
+        {
+          "numero": 4,
+          "nom": "Amélioration continue",
+          "responsable": "Responsable Qualité",
+          "description": "Pilotage de l'amélioration continue"
+        }
+      ],
+      "indicateurs": [
+        {
+          "nom": "Taux de conformité produits",
+          "cible": "> 98%",
+          "mesure": "Mensuelle"
+        },
+        {
+          "nom": "Satisfaction client",
+          "cible": "> 8/10",
+          "mesure": "Trimestrielle"
+        }
+      ],
+      "documents": [
+        "Manuel qualité",
+        "Procédures qualité",
+        "Fiche non-conformité"
+      ],
+      "problemes": [],
+      "solutions": [],
+      "logigramme": "/logigrammes/04_processus_controle_qualite.png"
+    }
+  ]
+}

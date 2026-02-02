@@ -5,6 +5,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import ProcessDetail from "./pages/ProcessDetail";
 import ProcessView from "./pages/ProcessView";
 import QuickWins from "./pages/QuickWins";
 import Observations from "./pages/Observations";
@@ -14,6 +15,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path="/process/:id" component={ProcessDetail} />
       <Route path="/process/:id" component={ProcessView} />
       <Route path="/quick-wins" component={QuickWins} />
       <Route path="/observations" component={Observations} />

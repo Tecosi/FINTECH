@@ -1,0 +1,74 @@
+graph TB
+    subgraph FLUX_1["🔵 FLUX 1 : COMMANDES ISSUES DE DEVIS"]
+        A1[Demande Client<br/>Devis] --> B1[Commercial<br/>Élaboration Devis]
+        B1 --> C1[Client<br/>Validation Devis]
+        C1 -->|Accepté| D1[ADV<br/>Saisie Commande]
+        D1 --> E1[Ordonnancement<br/>Planification]
+    end
+    
+    subgraph FLUX_2["🟢 FLUX 2 : PIÈCES CLIENTS À PEINDRE"]
+        A2[Réception Pièces<br/>+ Commande Jointe] --> B2{Contrôle<br/>Visuel + Quantitatif}
+        B2 -->|OK| C2[Transmission ADV<br/>pour Saisie]
+        B2 -->|NOK| D2[Signalement Client]
+        D2 --> E2{Réponse Client}
+        E2 -->|Acceptation| C2
+        E2 -->|Refus| F2[Retour Pièces]
+        C2 --> G2[ADV<br/>Saisie Commande]
+        G2 --> H2[Ordonnancement<br/>Planification]
+    end
+    
+    subgraph PRODUCTION["🟣 PRODUCTION COMMUNE"]
+        E1 --> P1[Approvisionnement<br/>Matières]
+        H2 --> P1
+        P1 --> P2[Préparation<br/>Surface]
+        P2 --> P3[Traitement<br/>Peinture/Revêtement]
+        P3 --> P4[Séchage/<br/>Polymérisation]
+        P4 --> P5[Montage/<br/>Assemblage]
+    end
+    
+    subgraph CONTROLE["🔴 CONTRÔLE QUALITÉ"]
+        P5 --> Q1{Contrôle<br/>Final}
+        Q1 -->|Conforme| Q2[Validation<br/>Qualité]
+        Q1 -->|Non-conforme| Q3[Fiche NC<br/>+ Traitement]
+        Q3 --> Q4{Décision}
+        Q4 -->|Reprise| P3
+        Q4 -->|Rebut| Q5[Rebut]
+        Q4 -->|Dérogation| Q2
+    end
+    
+    subgraph EXPEDITION["🟡 EMBALLAGE & FACTURATION"]
+        Q2 --> F1[Emballage<br/>Conditionnement]
+        F1 --> F2_2[Facturation<br/>Client]
+        F2_2 --> F3[Expédition/<br/>Livraison]
+    end
+    
+    subgraph ERP["⚙️ SYSTÈME D'INFORMATION"]
+        ERP1[Clipper ERP<br/>Gestion Commerciale]
+        ERP2[Clipper ERP<br/>GPAO Production]
+        ERP3[Clipper ERP<br/>Gestion Qualité]
+        ERP4[Clipper ERP<br/>Facturation]
+    end
+    
+    D1 -.->|Saisie| ERP1
+    G2 -.->|Saisie| ERP1
+    E1 -.->|Planification| ERP2
+    H2 -.->|Planification| ERP2
+    P1 -.->|Suivi| ERP2
+    Q1 -.->|Contrôle| ERP3
+    F2_2 -.->|Facturation| ERP4
+    
+    style FLUX_1 fill:#E3F2FD,stroke:#1976D2,stroke-width:3px
+    style FLUX_2 fill:#E8F5E9,stroke:#388E3C,stroke-width:3px
+    style PRODUCTION fill:#F3E5F5,stroke:#7B1FA2,stroke-width:3px
+    style CONTROLE fill:#FFEBEE,stroke:#C62828,stroke-width:3px
+    style EXPEDITION fill:#FFF9C4,stroke:#F57F17,stroke-width:3px
+    style ERP fill:#ECEFF1,stroke:#455A64,stroke-width:3px
+    
+    style A1 fill:#2196F3,stroke:#1565C0,color:#fff
+    style A2 fill:#4CAF50,stroke:#2E7D32,color:#fff
+    style B2 fill:#FF9800,stroke:#E65100,color:#fff
+    style D2 fill:#f44336,stroke:#c62828,color:#fff
+    style E2 fill:#FF9800,stroke:#E65100,color:#fff
+    style Q1 fill:#FF9800,stroke:#E65100,color:#fff
+    style Q3 fill:#f44336,stroke:#c62828,color:#fff
+    style Q4 fill:#FF9800,stroke:#E65100,color:#fff
