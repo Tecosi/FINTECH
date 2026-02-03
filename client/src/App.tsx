@@ -10,8 +10,8 @@ import ProcessView from "./pages/ProcessView";
 import QuickWins from "./pages/QuickWins";
 import Observations from "./pages/Observations";
 
-
 function Router() {
+  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
