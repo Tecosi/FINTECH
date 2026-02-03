@@ -6,8 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Save, Edit, FileText, AlertCircle, TrendingUp, Download } from "lucide-react";
+import { ArrowLeft, Save, Edit, FileText, AlertCircle, TrendingUp, Download, X, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
+import MermaidEditor from "@/components/MermaidEditor";
 
 interface Processus {
   id: string;
@@ -36,44 +38,127 @@ interface Processus {
   logigramme: string | null;
 }
 
+interface Logigramme {
+  id: number;
+  processusId: string;
+  nom: string;
+  code: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export default function ProcessDetail() {
   const [, params] = useRoute("/process/:id");
   const [, setLocation] = useLocation();
-  const [processus, setProcessus] = useState<Processus | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editedProcessus, setEditedProcessus] = useState<Processus | null>(null);
 
+  // Charger le processus depuis l'API
+  const { data: processus, isLoading, refetch } = trpc.processus.getById.useQuery(
+    { id: params?.id || "" },
+    { enabled: !!params?.id }
+  );
+
+  // Charger les logigrammes du processus
+  const { data: logigrammes } = trpc.logigrammes.getByProcessusId.useQuery(
+    { processusId: params?.id || "" },
+    { enabled: !!params?.id }
+  );
+
+  const currentLogigramme = logigrammes && logigrammes.length > 0 ? logigrammes[0] : null;
+
+  // Mutation pour mettre à jour le processus
+  const updateMutation = trpc.processus.update.useMutation({
+    onSuccess: () => {
+      toast.success('Modifications enregistrées avec succès');
+      setIsEditing(false);
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(`Erreur: ${error.message}`);
+    },
+  });
+
+  // Mutation pour créer/mettre à jour le logigramme
+  const createLogigrammeMutation = trpc.logigrammes.create.useMutation({
+    onSuccess: () => {
+      toast.success('Logigramme sauvegardé avec succès');
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(`Erreur: ${error.message}`);
+    },
+  });
+
   useEffect(() => {
-    // Charger les données du processus
-    fetch('/data/processus.json')
-      .then(res => res.json())
-      .then(data => {
-        const proc = data.processus.find((p: Processus) => p.id === params?.id);
-        if (proc) {
-          setProcessus(proc);
-          setEditedProcessus(proc);
-        }
-      })
-      .catch(err => {
-        console.error('Erreur chargement processus:', err);
-        toast.error('Erreur lors du chargement du processus');
-      });
-  }, [params?.id]);
+    if (processus) {
+      setEditedProcessus(processus as Processus);
+    }
+  }, [processus]);
 
   const handleSave = () => {
-    if (!editedProcessus) return;
+    if (!editedProcessus || !processus) return;
     
-    // Sauvegarder les modifications (à implémenter avec backend)
-    setProcessus(editedProcessus);
-    setIsEditing(false);
-    toast.success('Modifications enregistrées avec succès');
+    updateMutation.mutate({
+      id: editedProcessus.id,
+      code: processus.code,
+      nom: editedProcessus.nom,
+      categorie: processus.categorie as "metier" | "support" | "pilotage",
+      responsable: editedProcessus.responsable,
+      objectif: editedProcessus.objectif,
+      description: editedProcessus.description,
+      entrees: JSON.stringify(editedProcessus.entrees),
+      sorties: JSON.stringify(editedProcessus.sorties),
+      etapes: JSON.stringify(editedProcessus.etapes),
+      indicateurs: JSON.stringify(editedProcessus.indicateurs),
+      documents: JSON.stringify(editedProcessus.documents),
+      problemes: JSON.stringify(editedProcessus.problemes),
+      solutions: JSON.stringify(editedProcessus.solutions),
+      logigramme: processus.logigramme,
+    });
+  };
+
+  const handleSaveLogigramme = async (code: string) => {
+    if (!processus) return;
+    
+    await createLogigrammeMutation.mutateAsync({
+      processusId: processus.id,
+      nom: `Logigramme ${processus.nom}`,
+      code,
+    });
   };
 
   const handleExportPDF = () => {
     toast.info('Export PDF en cours de développement');
   };
 
-  if (!processus) {
+  const handleAddItem = (field: 'entrees' | 'sorties' | 'documents' | 'problemes' | 'solutions') => {
+    if (!editedProcessus) return;
+    setEditedProcessus({
+      ...editedProcessus,
+      [field]: [...editedProcessus[field], ''],
+    });
+  };
+
+  const handleRemoveItem = (field: 'entrees' | 'sorties' | 'documents' | 'problemes' | 'solutions', index: number) => {
+    if (!editedProcessus) return;
+    setEditedProcessus({
+      ...editedProcessus,
+      [field]: editedProcessus[field].filter((_, i) => i !== index),
+    });
+  };
+
+  const handleUpdateItem = (field: 'entrees' | 'sorties' | 'documents' | 'problemes' | 'solutions', index: number, value: string) => {
+    if (!editedProcessus) return;
+    const newArray = [...editedProcessus[field]];
+    newArray[index] = value;
+    setEditedProcessus({
+      ...editedProcessus,
+      [field]: newArray,
+    });
+  };
+
+  if (isLoading || !processus || !editedProcessus) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 flex items-center justify-center">
         <div className="text-center">
@@ -105,47 +190,43 @@ export default function ProcessDetail() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100">
       {/* Header */}
       <header className="bg-white border-b border-slate-200 shadow-sm">
-        <div className="container mx-auto px-6 py-4">
+        <div className="container mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Button variant="ghost" size="sm" onClick={() => setLocation("/")}>
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Retour
+              <Button variant="ghost" onClick={() => setLocation('/')}>
+                <ArrowLeft className="w-5 h-5" />
               </Button>
               <div>
-                <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-bold text-slate-900">{processus.nom}</h1>
+                <div className="flex items-center gap-3 mb-2">
+                  {isEditing ? (
+                    <Input
+                      value={editedProcessus.responsable}
+                      onChange={(e) => setEditedProcessus({...editedProcessus, responsable: e.target.value})}
+                      className="text-sm font-medium"
+                      placeholder="Responsable"
+                    />
+                  ) : (
+                    <span className="text-sm font-medium text-slate-600">Responsable: {processus.responsable}</span>
+                  )}
                   <Badge className={getCategorieColor(processus.categorie)}>
                     {getCategorieLabel(processus.categorie)}
                   </Badge>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-slate-600 mt-1">
-                  <span>{processus.code} | Responsable:</span>
-                  {isEditing ? (
-                    <Input
-                      value={editedProcessus?.responsable || ''}
-                      onChange={(e) => setEditedProcessus(prev => prev ? {...prev, responsable: e.target.value} : null)}
-                      className="h-7 w-48 text-sm"
-                      placeholder="Nom du responsable"
-                    />
-                  ) : (
-                    <span className="font-medium">{processus.responsable}</span>
-                  )}
-                </div>
+                <h1 className="text-3xl font-bold text-slate-900">{processus.nom}</h1>
               </div>
             </div>
             <div className="flex gap-3">
               {isEditing ? (
                 <>
                   <Button variant="outline" onClick={() => {
-                    setEditedProcessus(processus);
+                    setEditedProcessus(processus as Processus);
                     setIsEditing(false);
                   }}>
                     Annuler
                   </Button>
-                  <Button onClick={handleSave}>
+                  <Button onClick={handleSave} disabled={updateMutation.isPending}>
                     <Save className="w-4 h-4 mr-2" />
-                    Enregistrer
+                    {updateMutation.isPending ? 'Sauvegarde...' : 'Enregistrer'}
                   </Button>
                 </>
               ) : (
@@ -183,8 +264,8 @@ export default function ProcessDetail() {
               <CardContent className="p-6">
                 {isEditing ? (
                   <Textarea
-                    value={editedProcessus?.objectif || ''}
-                    onChange={(e) => setEditedProcessus(prev => prev ? {...prev, objectif: e.target.value} : null)}
+                    value={editedProcessus.objectif}
+                    onChange={(e) => setEditedProcessus({...editedProcessus, objectif: e.target.value})}
                     className="min-h-[100px]"
                   />
                 ) : (
@@ -200,8 +281,8 @@ export default function ProcessDetail() {
               <CardContent className="p-6">
                 {isEditing ? (
                   <Textarea
-                    value={editedProcessus?.description || ''}
-                    onChange={(e) => setEditedProcessus(prev => prev ? {...prev, description: e.target.value} : null)}
+                    value={editedProcessus.description}
+                    onChange={(e) => setEditedProcessus({...editedProcessus, description: e.target.value})}
                     className="min-h-[150px]"
                   />
                 ) : (
@@ -213,14 +294,36 @@ export default function ProcessDetail() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card className="border-slate-200 shadow-lg">
                 <CardHeader className="bg-green-50">
-                  <CardTitle className="text-green-900">Entrées</CardTitle>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-green-900">Entrées</CardTitle>
+                    {isEditing && (
+                      <Button size="sm" variant="outline" onClick={() => handleAddItem('entrees')}>
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent className="p-6">
                   <ul className="space-y-2">
-                    {processus.entrees.map((entree, idx) => (
+                    {editedProcessus.entrees.map((entree, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="text-green-600 mt-1">→</span>
-                        <span className="text-slate-700">{entree}</span>
+                        {isEditing ? (
+                          <>
+                            <Input
+                              value={entree}
+                              onChange={(e) => handleUpdateItem('entrees', idx, e.target.value)}
+                              className="flex-1"
+                            />
+                            <Button size="sm" variant="ghost" onClick={() => handleRemoveItem('entrees', idx)}>
+                              <X className="w-4 h-4" />
+                            </Button>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-green-600 mt-1">→</span>
+                            <span className="text-slate-700">{entree}</span>
+                          </>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -229,14 +332,36 @@ export default function ProcessDetail() {
 
               <Card className="border-slate-200 shadow-lg">
                 <CardHeader className="bg-blue-50">
-                  <CardTitle className="text-blue-900">Sorties</CardTitle>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-blue-900">Sorties</CardTitle>
+                    {isEditing && (
+                      <Button size="sm" variant="outline" onClick={() => handleAddItem('sorties')}>
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent className="p-6">
                   <ul className="space-y-2">
-                    {processus.sorties.map((sortie, idx) => (
+                    {editedProcessus.sorties.map((sortie, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="text-blue-600 mt-1"></span>
-                        <span className="text-slate-700">{sortie}</span>
+                        {isEditing ? (
+                          <>
+                            <Input
+                              value={sortie}
+                              onChange={(e) => handleUpdateItem('sorties', idx, e.target.value)}
+                              className="flex-1"
+                            />
+                            <Button size="sm" variant="ghost" onClick={() => handleRemoveItem('sorties', idx)}>
+                              <X className="w-4 h-4" />
+                            </Button>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-blue-600 mt-1"></span>
+                            <span className="text-slate-700">{sortie}</span>
+                          </>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -253,61 +378,56 @@ export default function ProcessDetail() {
               </CardHeader>
               <CardContent className="p-6">
                 <div className="space-y-4">
-                  {processus.etapes.map((etape) => (
-                    <Card key={etape.numero} className="border-slate-200">
-                      <CardContent className="p-4">
-                        <div className="flex items-start gap-4">
-                          <div className="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold flex-shrink-0">
-                            {etape.numero}
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-slate-900">{etape.nom}</h4>
-                            <p className="text-sm text-slate-600 mt-1">Responsable: {etape.responsable}</p>
-                            <p className="text-sm text-slate-700 mt-2">{etape.description}</p>
-                          </div>
+                  {processus.etapes && processus.etapes.length > 0 ? (
+                    processus.etapes.map((etape: any, idx: number) => (
+                      <div key={idx} className="border-l-4 border-blue-500 pl-4 py-2">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Badge variant="outline">{etape.numero}</Badge>
+                          <h4 className="font-semibold text-slate-900">{etape.nom}</h4>
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                        <p className="text-sm text-slate-600 mb-1">Responsable: {etape.responsable}</p>
+                        <p className="text-sm text-slate-700">{etape.description}</p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-slate-600 text-center py-4">Aucune étape définie</p>
+                  )}
                 </div>
               </CardContent>
             </Card>
 
             <Card className="border-slate-200 shadow-lg">
               <CardHeader className="bg-slate-50">
-                <CardTitle>Indicateurs de Performance</CardTitle>
-              </CardHeader>
-              <CardContent className="p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {processus.indicateurs.map((indicateur, idx) => (
-                    <Card key={idx} className="border-slate-200">
-                      <CardContent className="p-4">
-                        <h4 className="font-semibold text-slate-900">{indicateur.nom}</h4>
-                        <div className="mt-2 space-y-1">
-                          <p className="text-sm text-slate-600">
-                            <span className="font-medium">Cible:</span> {indicateur.cible}
-                          </p>
-                          <p className="text-sm text-slate-600">
-                            <span className="font-medium">Mesure:</span> {indicateur.mesure}
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                <div className="flex items-center justify-between">
+                  <CardTitle>Documents Associés</CardTitle>
+                  {isEditing && (
+                    <Button size="sm" variant="outline" onClick={() => handleAddItem('documents')}>
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  )}
                 </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-slate-200 shadow-lg">
-              <CardHeader className="bg-slate-50">
-                <CardTitle>Documents Associés</CardTitle>
               </CardHeader>
               <CardContent className="p-6">
                 <ul className="space-y-2">
-                  {processus.documents.map((doc, idx) => (
+                  {editedProcessus.documents.map((doc, idx) => (
                     <li key={idx} className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-blue-600" />
-                      <span className="text-slate-700">{doc}</span>
+                      {isEditing ? (
+                        <>
+                          <Input
+                            value={doc}
+                            onChange={(e) => handleUpdateItem('documents', idx, e.target.value)}
+                            className="flex-1"
+                          />
+                          <Button size="sm" variant="ghost" onClick={() => handleRemoveItem('documents', idx)}>
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <FileText className="w-4 h-4 text-blue-600" />
+                          <span className="text-slate-700">{doc}</span>
+                        </>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -317,13 +437,19 @@ export default function ProcessDetail() {
 
           {/* Logigramme */}
           <TabsContent value="logigramme" className="space-y-6">
-            <Card className="border-slate-200 shadow-lg">
-              <CardHeader className="bg-slate-50">
-                <CardTitle>Logigramme Détaillé</CardTitle>
-                <CardDescription>Représentation visuelle du flux du processus</CardDescription>
-              </CardHeader>
-              <CardContent className="p-6">
-                {processus.logigramme ? (
+            {currentLogigramme ? (
+              <MermaidEditor
+                initialCode={currentLogigramme.code}
+                onSave={handleSaveLogigramme}
+                readonly={!isEditing}
+              />
+            ) : processus.logigramme ? (
+              <Card className="border-slate-200 shadow-lg">
+                <CardHeader className="bg-slate-50">
+                  <CardTitle>Logigramme Détaillé</CardTitle>
+                  <CardDescription>Représentation visuelle du flux du processus</CardDescription>
+                </CardHeader>
+                <CardContent className="p-6">
                   <div className="bg-white rounded-lg border border-slate-200 p-4">
                     <img 
                       src={processus.logigramme} 
@@ -331,68 +457,124 @@ export default function ProcessDetail() {
                       className="w-full h-auto"
                     />
                   </div>
-                ) : (
-                  <div className="text-center py-12 text-slate-600">
-                    <FileText className="w-12 h-12 mx-auto mb-4 text-slate-400" />
-                    <p>Logigramme en cours de création</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                  {isEditing && (
+                    <div className="mt-4">
+                      <p className="text-sm text-slate-600 mb-2">Pour éditer ce logigramme, créez une nouvelle version avec l'éditeur Mermaid :</p>
+                      <Button onClick={() => handleSaveLogigramme('graph TD\n  A[Début] --> B[Fin]')}>
+                        Créer version éditable
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ) : (
+              <Card className="border-slate-200 shadow-lg">
+                <CardHeader className="bg-slate-50">
+                  <CardTitle>Logigramme Détaillé</CardTitle>
+                  <CardDescription>Créez votre logigramme avec l'éditeur Mermaid</CardDescription>
+                </CardHeader>
+                <CardContent className="p-6">
+                  {isEditing ? (
+                    <MermaidEditor
+                      initialCode="graph TD\n  A[Début] --> B[Étape 1]\n  B --> C[Étape 2]\n  C --> D[Fin]"
+                      onSave={handleSaveLogigramme}
+                      readonly={false}
+                    />
+                  ) : (
+                    <div className="text-center py-12 text-slate-600">
+                      <FileText className="w-12 h-12 mx-auto mb-4 text-slate-400" />
+                      <p>Aucun logigramme disponible</p>
+                      <p className="text-sm mt-2">Activez le mode édition pour en créer un</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
 
           {/* Analyse */}
           <TabsContent value="analyse" className="space-y-6">
-            {processus.problemes.length > 0 && (
-              <Card className="border-orange-200 shadow-lg">
-                <CardHeader className="bg-orange-50">
+            <Card className="border-orange-200 shadow-lg">
+              <CardHeader className="bg-orange-50">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <AlertCircle className="w-5 h-5 text-orange-600" />
                     <CardTitle className="text-orange-900">Problèmes Identifiés</CardTitle>
                   </div>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <ul className="space-y-3">
-                    {processus.problemes.map((probleme, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="text-orange-600 mt-1">⚠</span>
-                        <span className="text-slate-700">{probleme}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            )}
+                  {isEditing && (
+                    <Button size="sm" variant="outline" onClick={() => handleAddItem('problemes')}>
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent className="p-6">
+                <ul className="space-y-3">
+                  {editedProcessus.problemes.map((probleme, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      {isEditing ? (
+                        <>
+                          <Textarea
+                            value={probleme}
+                            onChange={(e) => handleUpdateItem('problemes', idx, e.target.value)}
+                            className="flex-1"
+                          />
+                          <Button size="sm" variant="ghost" onClick={() => handleRemoveItem('problemes', idx)}>
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-orange-600 mt-1">⚠</span>
+                          <span className="text-slate-700">{probleme}</span>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
 
-            {processus.solutions.length > 0 && (
-              <Card className="border-green-200 shadow-lg">
-                <CardHeader className="bg-green-50">
+            <Card className="border-green-200 shadow-lg">
+              <CardHeader className="bg-green-50">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <TrendingUp className="w-5 h-5 text-green-600" />
                     <CardTitle className="text-green-900">Solutions Proposées</CardTitle>
                   </div>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <ul className="space-y-3">
-                    {processus.solutions.map((solution, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="text-green-600 mt-1">✓</span>
-                        <span className="text-slate-700">{solution}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            )}
-
-            {processus.problemes.length === 0 && processus.solutions.length === 0 && (
-              <Card className="border-slate-200 shadow-lg">
-                <CardContent className="p-12 text-center text-slate-600">
-                  <TrendingUp className="w-12 h-12 mx-auto mb-4 text-slate-400" />
-                  <p>Aucune analyse disponible pour ce processus</p>
-                </CardContent>
-              </Card>
-            )}
+                  {isEditing && (
+                    <Button size="sm" variant="outline" onClick={() => handleAddItem('solutions')}>
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent className="p-6">
+                <ul className="space-y-3">
+                  {editedProcessus.solutions.map((solution, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      {isEditing ? (
+                        <>
+                          <Textarea
+                            value={solution}
+                            onChange={(e) => handleUpdateItem('solutions', idx, e.target.value)}
+                            className="flex-1"
+                          />
+                          <Button size="sm" variant="ghost" onClick={() => handleRemoveItem('solutions', idx)}>
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-green-600 mt-1">✓</span>
+                          <span className="text-slate-700">{solution}</span>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </main>

@@ -1,0 +1,12 @@
+# Project TODO
+
+## Fonctionnalités à implémenter
+
+- [x] Ajouter un onglet "Éditer Logigramme" dans la page ProcessDetail
+- [x] Intégrer le composant MermaidEditor dans l'onglet Logigramme
+- [x] Connecter le formulaire d'édition des processus à l'API tRPC
+- [x] Permettre l'édition de tous les champs (objectif, entrées, sorties, documents, problèmes, solutions)
+- [x] Sauvegarder automatiquement les modifications en base de données
+- [ ] Export PDF des processus
+- [ ] Tests unitaires pour l'API
+- [ ] Déployer la version finale sur le VPS

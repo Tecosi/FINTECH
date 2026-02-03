@@ -100,7 +100,7 @@ export async function getAllProcessus(): Promise<Processus[]> {
   return await db.select().from(processus);
 }
 
-export async function getProcessusById(id: string): Promise<Processus | undefined> {
+export async function getProcessusById(id: string): Promise<any | undefined> {
   const db = await getDb();
   if (!db) {
     console.warn("[Database] Cannot get processus: database not available");
@@ -108,7 +108,20 @@ export async function getProcessusById(id: string): Promise<Processus | undefine
   }
 
   const result = await db.select().from(processus).where(eq(processus.id, id)).limit(1);
-  return result.length > 0 ? result[0] : undefined;
+  if (result.length === 0) return undefined;
+  
+  const proc = result[0];
+  // Parse JSON strings to arrays/objects
+  return {
+    ...proc,
+    entrees: JSON.parse(proc.entrees),
+    sorties: JSON.parse(proc.sorties),
+    etapes: JSON.parse(proc.etapes),
+    indicateurs: JSON.parse(proc.indicateurs),
+    documents: JSON.parse(proc.documents),
+    problemes: JSON.parse(proc.problemes),
+    solutions: JSON.parse(proc.solutions),
+  };
 }
 
 export async function upsertProcessus(proc: InsertProcessus): Promise<void> {
