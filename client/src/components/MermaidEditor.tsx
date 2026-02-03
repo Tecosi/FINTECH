@@ -1,15 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Save, Eye, Code } from "lucide-react";
 import { toast } from "sonner";
-
-declare global {
-  interface Window {
-    mermaid: any;
-  }
-}
+import mermaid from "mermaid";
 
 interface MermaidEditorProps {
   initialCode: string;
@@ -21,16 +16,42 @@ export default function MermaidEditor({ initialCode, onSave, readonly = false }:
   const [code, setCode] = useState(initialCode);
   const [isPreview, setIsPreview] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const mermaidRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setCode(initialCode);
   }, [initialCode]);
 
   useEffect(() => {
-    if (isPreview && typeof window !== "undefined" && window.mermaid) {
-      window.mermaid.initialize({ startOnLoad: false, theme: "default" });
-      window.mermaid.contentLoaded();
-    }
+    // Initialize Mermaid
+    mermaid.initialize({ 
+      startOnLoad: false, 
+      theme: "default",
+      securityLevel: "loose"
+    });
+  }, []);
+
+  useEffect(() => {
+    const renderDiagram = async () => {
+      if (isPreview && mermaidRef.current && code) {
+        try {
+          // Clear previous content
+          mermaidRef.current.innerHTML = "";
+          
+          // Generate unique ID for this diagram
+          const id = `mermaid-${Date.now()}`;
+          
+          // Render the diagram
+          const { svg } = await mermaid.render(id, code);
+          mermaidRef.current.innerHTML = svg;
+        } catch (error) {
+          console.error("Mermaid rendering error:", error);
+          mermaidRef.current.innerHTML = `<div class="text-red-600 p-4">Erreur de rendu du diagramme. Vérifiez la syntaxe Mermaid.</div>`;
+        }
+      }
+    };
+
+    renderDiagram();
   }, [isPreview, code]);
 
   const handleSave = async () => {
@@ -86,8 +107,8 @@ export default function MermaidEditor({ initialCode, onSave, readonly = false }:
       </CardHeader>
       <CardContent>
         {isPreview ? (
-          <div className="bg-white p-6 rounded-lg border border-slate-200 overflow-auto">
-            <div className="mermaid">{code}</div>
+          <div className="bg-white p-6 rounded-lg border border-slate-200 overflow-auto min-h-[400px] flex items-center justify-center">
+            <div ref={mermaidRef} className="w-full"></div>
           </div>
         ) : (
           <Textarea
