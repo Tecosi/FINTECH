@@ -68,10 +68,17 @@ export default function ProcessDetail() {
   const currentLogigramme = logigrammes && logigrammes.length > 0 ? logigrammes[0] : null;
 
   // Mutation pour mettre à jour le processus
+  const utils = trpc.useUtils();
+  
   const updateMutation = trpc.processus.update.useMutation({
     onSuccess: () => {
       toast.success('Modifications enregistrées avec succès');
       setIsEditing(false);
+      // Invalider le cache pour rafraîchir la liste sur la page d'accueil
+      utils.processus.list.invalidate();
+      if (params?.id) {
+        utils.processus.getById.invalidate({ id: params.id });
+      }
       refetch();
     },
     onError: (error) => {

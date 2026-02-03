@@ -10,3 +10,7 @@
 - [ ] Export PDF des processus
 - [ ] Tests unitaires pour l'API
 - [ ] Déployer la version finale sur le VPS
+
+## Bugs à Corriger
+
+- [x] La page d'accueil n'affiche pas les modifications de responsable immédiatement après sauvegarde (problème d'invalidation du cache tRPC)
