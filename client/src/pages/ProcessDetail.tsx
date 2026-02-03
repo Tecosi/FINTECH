@@ -235,7 +235,7 @@ export default function ProcessDetail() {
                   <ul className="space-y-2">
                     {processus.sorties.map((sortie, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="text-blue-600 mt-1">→</span>
+                        <span className="text-blue-600 mt-1"></span>
                         <span className="text-slate-700">{sortie}</span>
                       </li>
                     ))}
