@@ -89,7 +89,17 @@ export default function ProcessDetail() {
   // Mutation pour créer/mettre à jour le logigramme
   const createLogigrammeMutation = trpc.logigrammes.create.useMutation({
     onSuccess: () => {
-      toast.success('Logigramme sauvegardé avec succès');
+      toast.success('Logigramme créé avec succès');
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(`Erreur: ${error.message}`);
+    },
+  });
+
+  const updateLogigrammeMutation = trpc.logigrammes.update.useMutation({
+    onSuccess: () => {
+      toast.success('Logigramme mis à jour avec succès');
       refetch();
     },
     onError: (error) => {
@@ -128,11 +138,20 @@ export default function ProcessDetail() {
   const handleSaveLogigramme = async (code: string) => {
     if (!processus) return;
     
-    await createLogigrammeMutation.mutateAsync({
-      processusId: processus.id,
-      nom: `Logigramme ${processus.nom}`,
-      code,
-    });
+    // Si un logigramme existe déjà, on le met à jour, sinon on en crée un nouveau
+    if (currentLogigramme) {
+      await updateLogigrammeMutation.mutateAsync({
+        id: currentLogigramme.id,
+        nom: `Logigramme ${processus.nom}`,
+        code,
+      });
+    } else {
+      await createLogigrammeMutation.mutateAsync({
+        processusId: processus.id,
+        nom: `Logigramme ${processus.nom}`,
+        code,
+      });
+    }
   };
 
   const handleExportPDF = () => {

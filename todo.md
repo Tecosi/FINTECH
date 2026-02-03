@@ -15,3 +15,4 @@
 
 - [x] La page d'accueil n'affiche pas les modifications de responsable immédiatement après sauvegarde (problème d'invalidation du cache tRPC) - CORRIGÉ : Page d'accueil utilise maintenant trpc.processus.list.useQuery() pour charger les données dynamiquement
 - [x] Impossible de modifier les données dans l'onglet "Détails" de la page ProcessDetail - CORRIGÉ : Ajout des fonctions handleAddEtape, handleRemoveEtape et handleUpdateEtape pour permettre l'édition complète des étapes
+- [x] La modification du logigramme ne fonctionne pas - CORRIGÉ : Ajout de la mutation updateLogigramme et modification de handleSaveLogigramme pour détecter si un logigramme existe déjà et utiliser update au lieu de create

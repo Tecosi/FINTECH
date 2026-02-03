@@ -67,6 +67,16 @@ export const appRouter = router({
         const id = await db.upsertLogigramme(input);
         return { success: true, id };
       }),
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        nom: z.string(),
+        code: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateLogigramme(input.id, input.code, input.nom);
+        return { success: true };
+      }),
   }),
 });
 

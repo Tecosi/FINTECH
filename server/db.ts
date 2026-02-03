@@ -173,3 +173,15 @@ export async function upsertLogigramme(log: InsertLogigramme): Promise<number> {
   const result = await db.insert(logigrammes).values(log);
   return result[0].insertId;
 }
+
+export async function updateLogigramme(id: number, code: string, nom: string): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update logigramme: database not available");
+    return;
+  }
+
+  await db.update(logigrammes)
+    .set({ code, nom, updatedAt: new Date() })
+    .where(eq(logigrammes.id, id));
+}
