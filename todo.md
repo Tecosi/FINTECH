@@ -13,4 +13,4 @@
 
 ## Bugs à Corriger
 
-- [x] La page d'accueil n'affiche pas les modifications de responsable immédiatement après sauvegarde (problème d'invalidation du cache tRPC)
+- [x] La page d'accueil n'affiche pas les modifications de responsable immédiatement après sauvegarde (problème d'invalidation du cache tRPC) - CORRIGÉ : Page d'accueil utilise maintenant trpc.processus.list.useQuery() pour charger les données dynamiquement

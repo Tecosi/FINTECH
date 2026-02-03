@@ -3,7 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
-import { FileText, TrendingUp, AlertCircle, ArrowRight } from "lucide-react";
+import { FileText, TrendingUp, AlertCircle, ArrowRight, Loader2 } from "lucide-react";
+import { trpc } from "@/lib/trpc";
 
 export default function Home() {
   // The userAuth hooks provides authentication state
@@ -12,28 +13,53 @@ export default function Home() {
 
   const [, setLocation] = useLocation();
 
+  // Charger les processus depuis la base de données
+  const { data: processus, isLoading: processusLoading } = trpc.processus.list.useQuery();
+
   const stats = [
     { label: "Processus Cartographiés", value: "8", icon: FileText, color: "text-blue-600" },
     { label: "Quick Wins Identifiés", value: "9", icon: TrendingUp, color: "text-green-600" },
     { label: "Observations Terrain", value: "23", icon: AlertCircle, color: "text-orange-600" },
   ];
 
-  const processusMetier = [
-    { id: "commerce", nom: "COMMERCE", responsable: "Eric PICAUD", completion: 85 },
-    { id: "methodes", nom: "MÉTHODES & INDUSTRIALISATION", responsable: "Gael INNOCENTE", completion: 60 },
-    { id: "traitement-surface", nom: "Traitement de Surface", responsable: "Clément ROUX", completion: 75 },
-    { id: "peinture-liquide", nom: "Peinture Liquide", responsable: "Clément ROUX", completion: 70 },
-    { id: "peinture-poudre", nom: "Peinture Poudre", responsable: "Clément ROUX", completion: 70 },
-    { id: "montage", nom: "Montage/Assemblage", responsable: "Clément ROUX", completion: 70 },
-  ];
+  // Filtrer les processus par catégorie
+  const processusMetier = processus?.filter(p => p.categorie === 'metier') || [];
+  const processusSupport = processus?.filter(p => p.categorie === 'support') || [];
+  const processusPilotage = processus?.filter(p => p.categorie === 'pilotage') || [];
 
-  const processusSupport = [
-    { id: "achats", nom: "ACHATS", responsable: "Chloé DELMAS", completion: 65 },
-  ];
+  // Fonction pour calculer un pourcentage de complétion basé sur les champs remplis
+  const calculateCompletion = (proc: any) => {
+    let total = 0;
+    let filled = 0;
 
-  const processusPilotage = [
-    { id: "qualite", nom: "QUALITÉ", responsable: "Hugo BELMONTE", completion: 80 },
-  ];
+    // Vérifier les champs principaux
+    if (proc.responsable) { filled++; total++; } else { total++; }
+    if (proc.objectif) { filled++; total++; } else { total++; }
+    if (proc.description) { filled++; total++; } else { total++; }
+    
+    // Vérifier les tableaux
+    const entrees = typeof proc.entrees === 'string' ? JSON.parse(proc.entrees) : proc.entrees;
+    const sorties = typeof proc.sorties === 'string' ? JSON.parse(proc.sorties) : proc.sorties;
+    const documents = typeof proc.documents === 'string' ? JSON.parse(proc.documents) : proc.documents;
+    
+    if (entrees && entrees.length > 0) { filled++; total++; } else { total++; }
+    if (sorties && sorties.length > 0) { filled++; total++; } else { total++; }
+    if (documents && documents.length > 0) { filled++; total++; } else { total++; }
+    if (proc.logigramme) { filled++; total++; } else { total++; }
+
+    return Math.round((filled / total) * 100);
+  };
+
+  if (processusLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
+          <p className="text-lg text-slate-600">Chargement de la cartographie...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100">
@@ -141,12 +167,12 @@ export default function Home() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-slate-600">Complétion</span>
-                        <span className="font-semibold text-slate-900">{proc.completion}%</span>
+                        <span className="font-semibold text-slate-900">{calculateCompletion(proc)}%</span>
                       </div>
                       <div className="w-full bg-slate-200 rounded-full h-2">
                         <div 
                           className="bg-blue-600 h-2 rounded-full transition-all" 
-                          style={{ width: `${proc.completion}%` }}
+                          style={{ width: `${calculateCompletion(proc)}%` }}
                         ></div>
                       </div>
                     </div>
@@ -181,12 +207,12 @@ export default function Home() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-slate-600">Complétion</span>
-                        <span className="font-semibold text-slate-900">{proc.completion}%</span>
+                        <span className="font-semibold text-slate-900">{calculateCompletion(proc)}%</span>
                       </div>
                       <div className="w-full bg-slate-200 rounded-full h-2">
                         <div 
                           className="bg-green-600 h-2 rounded-full transition-all" 
-                          style={{ width: `${proc.completion}%` }}
+                          style={{ width: `${calculateCompletion(proc)}%` }}
                         ></div>
                       </div>
                     </div>
@@ -221,12 +247,12 @@ export default function Home() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-slate-600">Complétion</span>
-                        <span className="font-semibold text-slate-900">{proc.completion}%</span>
+                        <span className="font-semibold text-slate-900">{calculateCompletion(proc)}%</span>
                       </div>
                       <div className="w-full bg-slate-200 rounded-full h-2">
                         <div 
                           className="bg-yellow-600 h-2 rounded-full transition-all" 
-                          style={{ width: `${proc.completion}%` }}
+                          style={{ width: `${calculateCompletion(proc)}%` }}
                         ></div>
                       </div>
                     </div>
