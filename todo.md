@@ -17,3 +17,4 @@
 - [x] Impossible de modifier les données dans l'onglet "Détails" de la page ProcessDetail - CORRIGÉ : Ajout des fonctions handleAddEtape, handleRemoveEtape et handleUpdateEtape pour permettre l'édition complète des étapes
 - [x] La modification du logigramme ne fonctionne pas - CORRIGÉ : Ajout de la mutation updateLogigramme et modification de handleSaveLogigramme pour détecter si un logigramme existe déjà et utiliser update au lieu de create
 - [x] Le logigramme ne s'affiche pas visuellement (affiche seulement le code Mermaid brut) - CORRIGÉ : Installation de la bibliothèque Mermaid et réécriture de MermaidEditor.tsx pour utiliser mermaid.render() au lieu de window.mermaid
+- [x] Restaurer les logigrammes détaillés originaux pour tous les processus (remplacer le logigramme de test minimaliste) - TERMINÉ : 8 logigrammes détaillés créés avec étapes complètes, décisions et boucles de retour

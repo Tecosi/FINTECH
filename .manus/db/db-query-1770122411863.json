@@ -1,0 +1,20 @@
+{
+  "query": "SELECT id, processusId, nom, code FROM logigrammes ORDER BY createdAt DESC;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway03.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2hTz34yPFboosfY.6672c94f850d --database bMmNL2YzkdBJtFHevykfFS --execute SELECT id, processusId, nom, code FROM logigrammes ORDER BY createdAt DESC;",
+  "rows": [
+    {
+      "id": "1",
+      "processusId": "commerce",
+      "nom": "Logigramme COMMERCE",
+      "code": "graph TD"
+    }
+  ],
+  "messages": [
+    "  A[Début] --> B[Fin]",
+    "  B --> C[Étape Intermédiaire]",
+    "  C --> D[Fin Modifiée]"
+  ],
+  "stdout": "id\tprocessusId\tnom\tcode\n1\tcommerce\tLogigramme COMMERCE\tgraph TD\n  A[Début] --> B[Fin]\n  B --> C[Étape Intermédiaire]\n  C --> D[Fin Modifiée]\n",
+  "stderr": "",
+  "execution_time_ms": 408
+}
