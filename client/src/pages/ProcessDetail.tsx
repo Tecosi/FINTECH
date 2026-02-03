@@ -165,6 +165,41 @@ export default function ProcessDetail() {
     });
   };
 
+  const handleAddEtape = () => {
+    if (!editedProcessus) return;
+    const newEtape = {
+      numero: editedProcessus.etapes.length + 1,
+      nom: '',
+      responsable: '',
+      description: '',
+    };
+    setEditedProcessus({
+      ...editedProcessus,
+      etapes: [...editedProcessus.etapes, newEtape],
+    });
+  };
+
+  const handleRemoveEtape = (index: number) => {
+    if (!editedProcessus) return;
+    setEditedProcessus({
+      ...editedProcessus,
+      etapes: editedProcessus.etapes.filter((_, i) => i !== index),
+    });
+  };
+
+  const handleUpdateEtape = (index: number, field: 'numero' | 'nom' | 'responsable' | 'description', value: string | number) => {
+    if (!editedProcessus) return;
+    const newEtapes = [...editedProcessus.etapes];
+    newEtapes[index] = {
+      ...newEtapes[index],
+      [field]: value,
+    };
+    setEditedProcessus({
+      ...editedProcessus,
+      etapes: newEtapes,
+    });
+  };
+
   if (isLoading || !processus || !editedProcessus) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 flex items-center justify-center">
@@ -381,19 +416,62 @@ export default function ProcessDetail() {
           <TabsContent value="details" className="space-y-6">
             <Card className="border-slate-200 shadow-lg">
               <CardHeader className="bg-slate-50">
-                <CardTitle>Étapes du Processus</CardTitle>
+                <div className="flex items-center justify-between">
+                  <CardTitle>Étapes du Processus</CardTitle>
+                  {isEditing && (
+                    <Button size="sm" variant="outline" onClick={() => handleAddEtape()}>
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
               </CardHeader>
               <CardContent className="p-6">
                 <div className="space-y-4">
-                  {processus.etapes && processus.etapes.length > 0 ? (
-                    processus.etapes.map((etape: any, idx: number) => (
+                  {editedProcessus.etapes && editedProcessus.etapes.length > 0 ? (
+                    editedProcessus.etapes.map((etape: any, idx: number) => (
                       <div key={idx} className="border-l-4 border-blue-500 pl-4 py-2">
-                        <div className="flex items-center gap-2 mb-1">
-                          <Badge variant="outline">{etape.numero}</Badge>
-                          <h4 className="font-semibold text-slate-900">{etape.nom}</h4>
-                        </div>
-                        <p className="text-sm text-slate-600 mb-1">Responsable: {etape.responsable}</p>
-                        <p className="text-sm text-slate-700">{etape.description}</p>
+                        {isEditing ? (
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <Input
+                                type="number"
+                                value={etape.numero}
+                                onChange={(e) => handleUpdateEtape(idx, 'numero', parseInt(e.target.value) || 0)}
+                                className="w-20"
+                                placeholder="N°"
+                              />
+                              <Input
+                                value={etape.nom}
+                                onChange={(e) => handleUpdateEtape(idx, 'nom', e.target.value)}
+                                className="flex-1"
+                                placeholder="Nom de l'étape"
+                              />
+                              <Button size="sm" variant="ghost" onClick={() => handleRemoveEtape(idx)}>
+                                <X className="w-4 h-4" />
+                              </Button>
+                            </div>
+                            <Input
+                              value={etape.responsable}
+                              onChange={(e) => handleUpdateEtape(idx, 'responsable', e.target.value)}
+                              placeholder="Responsable"
+                            />
+                            <Textarea
+                              value={etape.description}
+                              onChange={(e) => handleUpdateEtape(idx, 'description', e.target.value)}
+                              placeholder="Description"
+                              className="min-h-[60px]"
+                            />
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex items-center gap-2 mb-1">
+                              <Badge variant="outline">{etape.numero}</Badge>
+                              <h4 className="font-semibold text-slate-900">{etape.nom}</h4>
+                            </div>
+                            <p className="text-sm text-slate-600 mb-1">Responsable: {etape.responsable}</p>
+                            <p className="text-sm text-slate-700">{etape.description}</p>
+                          </>
+                        )}
                       </div>
                     ))
                   ) : (

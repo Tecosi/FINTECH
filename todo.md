@@ -14,3 +14,4 @@
 ## Bugs à Corriger
 
 - [x] La page d'accueil n'affiche pas les modifications de responsable immédiatement après sauvegarde (problème d'invalidation du cache tRPC) - CORRIGÉ : Page d'accueil utilise maintenant trpc.processus.list.useQuery() pour charger les données dynamiquement
+- [x] Impossible de modifier les données dans l'onglet "Détails" de la page ProcessDetail - CORRIGÉ : Ajout des fonctions handleAddEtape, handleRemoveEtape et handleUpdateEtape pour permettre l'édition complète des étapes
