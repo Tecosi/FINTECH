@@ -19,3 +19,4 @@
 - [x] Le logigramme ne s'affiche pas visuellement (affiche seulement le code Mermaid brut) - CORRIGÉ : Installation de la bibliothèque Mermaid et réécriture de MermaidEditor.tsx pour utiliser mermaid.render() au lieu de window.mermaid
 - [x] Restaurer les logigrammes détaillés originaux pour tous les processus (remplacer le logigramme de test minimaliste) - TERMINÉ : 8 logigrammes détaillés créés avec étapes complètes, décisions et boucles de retour
 - [x] Finaliser le processus Commerce avec un logigramme enrichi basé sur toutes les sections (Vue d'ensemble, Détails, Analyse) - TERMINÉ : Logigramme enrichi avec icônes, couleurs, décisions, boucles de retour et responsables + Guide complet de modification créé
+- [x] Intégrer Mermaid Live Editor pour permettre l'édition visuelle des logigrammes - TERMINÉ : Éditeur visuel assisté avec 8 boutons d'insertion rapide (étape, décision, flèches, couleurs) + aperçu en temps réel
