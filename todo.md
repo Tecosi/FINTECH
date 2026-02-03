@@ -18,3 +18,4 @@
 - [x] La modification du logigramme ne fonctionne pas - CORRIGÉ : Ajout de la mutation updateLogigramme et modification de handleSaveLogigramme pour détecter si un logigramme existe déjà et utiliser update au lieu de create
 - [x] Le logigramme ne s'affiche pas visuellement (affiche seulement le code Mermaid brut) - CORRIGÉ : Installation de la bibliothèque Mermaid et réécriture de MermaidEditor.tsx pour utiliser mermaid.render() au lieu de window.mermaid
 - [x] Restaurer les logigrammes détaillés originaux pour tous les processus (remplacer le logigramme de test minimaliste) - TERMINÉ : 8 logigrammes détaillés créés avec étapes complètes, décisions et boucles de retour
+- [x] Finaliser le processus Commerce avec un logigramme enrichi basé sur toutes les sections (Vue d'ensemble, Détails, Analyse) - TERMINÉ : Logigramme enrichi avec icônes, couleurs, décisions, boucles de retour et responsables + Guide complet de modification créé
